@@ -31,14 +31,9 @@ export default function Products() {
 
   useEffect(() => { fetchProducts() }, [fetchProducts])
 
-  // Available stock = actual stock minus what's already in cart
   const availableStock = (product) => {
     const inCart = cart.find(i => i.id === product.id)?.qty || 0
     return product.stock - inCart
-  }
-
-  const handleAddToCart = (p) => {
-    addToCart(p)
   }
 
   const filtered = products.filter(p => {
@@ -60,7 +55,6 @@ export default function Products() {
     <Container className="py-5">
       <h2 className="fw-bold mb-4" style={{ color: '#3d2314' }}>Our Products</h2>
 
-      {/* Search & Filter */}
       <Row className="mb-3 g-3">
         <Col md={6}>
           <InputGroup>
@@ -82,8 +76,7 @@ export default function Products() {
         </Col>
       </Row>
 
-      {/* Category pills */}
-      <div className="d-flex gap-2 flex-wrap mb-4">
+       <div className="d-flex gap-2 flex-wrap mb-4">
         <Button size="sm" onClick={() => setSearchParams({})}
           style={!selectedCategory
             ? { backgroundColor: '#6b3a2a', border: 'none', color: '#fff' }
@@ -146,7 +139,7 @@ export default function Products() {
                         {!isAdmin && (
                           <Button size="sm" className="flex-fill" disabled={avail <= 0}
                             style={{ backgroundColor: avail > 0 ? '#6b3a2a' : '#ccc', border: 'none', color: '#fff' }}
-                            onClick={() => handleAddToCart(p)}>
+                            onClick={() => addToCart(p)}>
                             {avail <= 0 ? 'Out of Stock' : 'Add to Cart'}
                           </Button>
                         )}

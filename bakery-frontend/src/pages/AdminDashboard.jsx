@@ -12,6 +12,10 @@ export default function AdminDashboard() {
   const [categories, setCategories] = useState([])
   const [orders, setOrders] = useState([])
   const [expenses, setExpenses] = useState([])
+<<<<<<< HEAD
+=======
+  const [sales, setSales] = useState([])
+>>>>>>> 0e28c4e (Initial commit)
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
@@ -24,18 +28,30 @@ export default function AdminDashboard() {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const fileRef = useRef()
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0e28c4e (Initial commit)
   const navigate = useNavigate()
 
   const load = () => {
     setLoading(true)
+<<<<<<< HEAD
     Promise.allSettled([api.get('products/'), api.get('categories/'), api.get('orders/'), api.get('expenses/'), api.get('stats/')])
       .then(([p, c, o, e, s]) => {
+=======
+    Promise.allSettled([api.get('products/'), api.get('categories/'), api.get('orders/'), api.get('expenses/'), api.get('stats/'), api.get('sales/')])
+      .then(([p, c, o, e, s, sl]) => {
+>>>>>>> 0e28c4e (Initial commit)
         if (p.status === 'fulfilled') setProducts(p.value.data)
         if (c.status === 'fulfilled') setCategories(c.value.data)
         if (o.status === 'fulfilled') setOrders(o.value.data)
         if (e.status === 'fulfilled') setExpenses(e.value.data)
         if (s.status === 'fulfilled') setStats(s.value.data)
+<<<<<<< HEAD
+=======
+        if (sl.status === 'fulfilled') setSales(sl.value.data)
+>>>>>>> 0e28c4e (Initial commit)
       })
       .finally(() => setLoading(false))
   }
@@ -57,7 +73,11 @@ export default function AdminDashboard() {
       setShowExpenseModal(false)
       setExpenseForm({ name: '', expense_type: 'other', amount: '', notes: '' })
       load()
+<<<<<<< HEAD
     } catch (err) {
+=======
+    } catch {
+>>>>>>> 0e28c4e (Initial commit)
       alert('Failed to save expense')
     }
   }
@@ -68,9 +88,23 @@ export default function AdminDashboard() {
     setExpenses(prev => prev.filter(e => e.id !== id))
   }
 
+<<<<<<< HEAD
   const openAdd = () => {
     setEditing(null); setForm(EMPTY_FORM); setImageFile(null); setImagePreview(null); setError(''); setShowModal(true)
   }
+=======
+  const handleUpdateOrder = async (id, field, value) => {
+    try {
+      await api.patch(`orders/${id}/`, { [field]: value })
+      setOrders(prev => prev.map(o => o.id === id ? { ...o, [field]: value } : o))
+    } catch { alert('Failed to update order') }
+  }
+
+  const openAdd = () => {
+    setEditing(null); setForm(EMPTY_FORM); setImageFile(null); setImagePreview(null); setError(''); setShowModal(true)
+  }
+
+>>>>>>> 0e28c4e (Initial commit)
   const openEdit = (p) => {
     setEditing(p)
     setForm({ name: p.name, price: p.price, stock: p.stock, quantity: p.quantity, unit: p.unit, category: p.category || '', image_url: p.image_url || '' })
@@ -95,7 +129,10 @@ export default function AdminDashboard() {
       const data = new FormData()
       Object.entries(form).forEach(([k, v]) => { if (v !== '') data.append(k, v) })
       if (imageFile) data.append('image', imageFile)
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0e28c4e (Initial commit)
       if (editing) {
         await api.patch(`products/${editing.id}/`, data, { headers: { 'Content-Type': 'multipart/form-data' } })
       } else {
@@ -129,12 +166,21 @@ export default function AdminDashboard() {
 
       <Row className="g-3 mb-4">
         {[
+<<<<<<< HEAD
           { label: 'Total Products', value: products.length, color: brown },
           {  label: 'Orders This Month', value: stats?.total_orders ?? orders.length, color: '#2d7a4f' },
           { label: 'Out of Stock', value: products.filter(p => p.stock === 0).length, color: '#c0392b' },
           { label: 'Sales This Month', value: `KES ${parseFloat(stats?.total_sales || 0).toFixed(2)}`, color: brown },
           { label: 'Expenses This Month', value: `KES ${parseFloat(stats?.total_expenses || 0).toFixed(2)}`, color: '#c0392b' },
           { label: 'Profit This Month', value: `KES ${parseFloat(stats?.profit || 0).toFixed(2)}`, color: stats?.profit >= 0 ? '#2d7a4f' : '#c0392b' },
+=======
+          {  label: 'Total Products', value: products.length, color: brown },
+          {  label: 'Orders This Month', value: stats?.total_orders ?? orders.length, color: '#2d7a4f' },
+          {  label: 'Out of Stock', value: products.filter(p => p.stock === 0).length, color: '#c0392b' },
+          {  label: 'Sales This Month', value: `KES ${parseFloat(stats?.total_sales || 0).toFixed(2)}`, color: brown },
+          {  label: 'Expenses This Month', value: `KES ${parseFloat(stats?.total_expenses || 0).toFixed(2)}`, color: '#c0392b' },
+          {  label: 'Profit This Month', value: `KES ${parseFloat(stats?.profit || 0).toFixed(2)}`, color: stats?.profit >= 0 ? '#2d7a4f' : '#c0392b' },
+>>>>>>> 0e28c4e (Initial commit)
         ].map((s, i) => (
           <Col md={4} key={i}>
             <Card className="border-0 shadow-sm">
@@ -204,15 +250,50 @@ export default function AdminDashboard() {
       </Card>
 
       <Card className="border-0 shadow-sm mb-4">
+<<<<<<< HEAD
+=======
+        <Card.Header className="bg-white fw-bold border-bottom" style={{ color: '#3d2314' }}>Sales</Card.Header>
+        <Card.Body className="p-0">
+          <Table hover responsive className="mb-0">
+            <thead className="table-light">
+              <tr><th>Product</th><th>Qty Sold</th><th>Total</th><th>Payment</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+              {sales.length === 0 ? (
+                <tr><td colSpan="5" className="text-center py-4 text-muted">No sales yet.</td></tr>
+              ) : sales.map(s => (
+                <tr key={s.id}>
+                  <td className="fw-semibold">{s.product_name}</td>
+                  <td>{s.quantity_sold} {s.unit}</td>
+                  <td>KES {s.total_price}</td>
+                  <td><Badge style={{ backgroundColor: '#e8956d', color: '#fff' }}>{s.payment_method}</Badge></td>
+                  <td>{new Date(s.sold_at).toLocaleDateString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </Card.Body>
+      </Card>
+
+      <Card className="border-0 shadow-sm mb-4">
+>>>>>>> 0e28c4e (Initial commit)
         <Card.Header className="bg-white fw-bold border-bottom" style={{ color: '#3d2314' }}>All Orders</Card.Header>
         <Card.Body className="p-0">
           <Table hover responsive className="mb-0">
             <thead className="table-light">
+<<<<<<< HEAD
               <tr><th>Order #</th><th>Customer</th><th>Phone</th><th>Total</th><th>Status</th><th>Date</th></tr>
             </thead>
             <tbody>
               {orders.length === 0 ? (
                 <tr><td colSpan="6" className="text-center py-4 text-muted">No orders yet.</td></tr>
+=======
+              <tr><th>Order #</th><th>Customer</th><th>Phone</th><th>Total</th><th>Status</th><th>Payment</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+              {orders.length === 0 ? (
+                <tr><td colSpan="7" className="text-center py-4 text-muted">No orders yet.</td></tr>
+>>>>>>> 0e28c4e (Initial commit)
               ) : orders.map(o => (
                 <tr key={o.id}>
                   <td className="fw-semibold">#{o.id}</td>
@@ -220,8 +301,27 @@ export default function AdminDashboard() {
                   <td>{o.customer_phone || '—'}</td>
                   <td>KES {o.total_amount}</td>
                   <td>
+<<<<<<< HEAD
                     <Badge bg={o.status === 'Delivered' ? 'success' : o.status === 'Pending' ? 'warning' : 'danger'}
                       text={o.status === 'Pending' ? 'dark' : undefined}>{o.status}</Badge>
+=======
+                    <Form.Select size="sm" value={o.status}
+                      onChange={e => handleUpdateOrder(o.id, 'status', e.target.value)}
+                      style={{ borderColor: '#e8d5c4', minWidth: 110,
+                        color: o.status === 'Delivered' ? '#2d7a4f' : o.status === 'Cancelled' ? '#c0392b' : '#856404' }}>
+                      <option value="Pending">Pending</option>
+                      <option value="Delivered">Delivered</option>
+                      <option value="Cancelled">Cancelled</option>
+                    </Form.Select>
+                  </td>
+                  <td>
+                    <Form.Select size="sm" value={o.payment_method || 'CASH'}
+                      onChange={e => handleUpdateOrder(o.id, 'payment_method', e.target.value)}
+                      style={{ borderColor: '#e8d5c4', minWidth: 90 }}>
+                      <option value="CASH">Cash</option>
+                      <option value="MPESA">Mpesa</option>
+                    </Form.Select>
+>>>>>>> 0e28c4e (Initial commit)
                   </td>
                   <td>{new Date(o.created_at).toLocaleDateString()}</td>
                 </tr>
@@ -265,7 +365,10 @@ export default function AdminDashboard() {
         </Card.Body>
       </Card>
 
+<<<<<<< HEAD
     
+=======
+>>>>>>> 0e28c4e (Initial commit)
       <Modal show={showExpenseModal} onHide={() => setShowExpenseModal(false)} centered>
         <Modal.Header closeButton className="border-0">
           <Modal.Title className="fw-bold" style={{ color: '#3d2314' }}>Add Expense</Modal.Title>
@@ -274,7 +377,11 @@ export default function AdminDashboard() {
           <Modal.Body>
             <Form.Group className="mb-3">
               <Form.Label>Name</Form.Label>
+<<<<<<< HEAD
               <Form.Control value={expenseForm.name} 
+=======
+              <Form.Control value={expenseForm.name} placeholder="e.g. KPLC Bill"
+>>>>>>> 0e28c4e (Initial commit)
                 onChange={e => setExpenseForm({ ...expenseForm, name: e.target.value })} required
                 style={{ borderColor: '#e8d5c4' }} />
             </Form.Group>
@@ -306,6 +413,10 @@ export default function AdminDashboard() {
           </Modal.Footer>
         </Form>
       </Modal>
+<<<<<<< HEAD
+=======
+
+>>>>>>> 0e28c4e (Initial commit)
       <Modal show={showModal} onHide={() => setShowModal(false)} centered>
         <Modal.Header closeButton className="border-0">
           <Modal.Title className="fw-bold" style={{ color: '#3d2314' }}>
@@ -315,7 +426,10 @@ export default function AdminDashboard() {
         <Form onSubmit={handleSave}>
           <Modal.Body>
             {error && <Alert variant="danger" className="small">{error}</Alert>}
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0e28c4e (Initial commit)
             <div className="mb-3">
               <Form.Label>Product Image</Form.Label>
               <Form.Control type="url" placeholder="Paste image URL (e.g. from Unsplash)" value={form.image_url}
@@ -341,7 +455,10 @@ export default function AdminDashboard() {
                 </Button>
               )}
             </div>
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0e28c4e (Initial commit)
             <Form.Group className="mb-3">
               <Form.Label>Product Name</Form.Label>
               <Form.Control value={form.name} placeholder="e.g. Brown Bread"

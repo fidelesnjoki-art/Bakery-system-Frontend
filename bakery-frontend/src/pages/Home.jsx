@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Container, Row, Col, Card, Button, Badge } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
+<<<<<<< HEAD
 import { ShoppingBag, Clock, Award, Truck } from 'lucide-react'
+=======
+import { ShoppingBag } from 'lucide-react'
+>>>>>>> 0e28c4e (Initial commit)
 import api from '../api/api'
 import { useCartStore } from '../store/useCartStore'
 
@@ -17,7 +21,10 @@ export default function Home() {
 
   return (
     <div>
+<<<<<<< HEAD
       {/* Hero */}
+=======
+>>>>>>> 0e28c4e (Initial commit)
       <div style={{ background: 'linear-gradient(135deg, #6b3a2a 0%, #8b4e3b 60%, #e8956d 100%)', minHeight: '480px' }}
         className="d-flex align-items-center">
         <Container>
@@ -48,11 +55,15 @@ export default function Home() {
         </Container>
       </div>
 
+<<<<<<< HEAD
       {/* Features strip */}
+=======
+>>>>>>> 0e28c4e (Initial commit)
       <div style={{ backgroundColor: '#fdf6f0', borderBottom: '1px solid #e8d5c4' }} className="py-4">
         <Container>
           <Row className="text-center g-3">
             {[
+<<<<<<< HEAD
               {  title: 'Fresh Daily', text: 'Baked fresh every morning' },
               {  title: 'Quality Ingredients', text: 'Only the finest ingredients' },
               { title: 'Fast Delivery', text: 'Same-day delivery available' },
@@ -61,6 +72,15 @@ export default function Home() {
               <Col key={i} xs={6} md={3}>
                 <div className="p-3">
                   <div className="mb-2" style={{ color: '#6b3a2a' }}>{f.icon}</div>
+=======
+              { title: 'Fresh Daily', text: 'Baked fresh every morning' },
+              { title: 'Quality Ingredients', text: 'Only the finest ingredients' },
+              { title: 'Fast Delivery', text: 'Same-day delivery available' },
+              { title: 'Easy Ordering', text: 'Order online in minutes' },
+            ].map((f, i) => (
+              <Col key={i} xs={6} md={3}>
+                <div className="p-3">
+>>>>>>> 0e28c4e (Initial commit)
                   <h6 className="fw-bold mb-1" style={{ color: '#3d2314' }}>{f.title}</h6>
                   <small style={{ color: '#7a5c4e' }}>{f.text}</small>
                 </div>
@@ -70,7 +90,10 @@ export default function Home() {
         </Container>
       </div>
 
+<<<<<<< HEAD
       {/* Categories */}
+=======
+>>>>>>> 0e28c4e (Initial commit)
       {categories.length > 0 && (
         <Container className="py-5">
           <h2 className="fw-bold mb-4 text-center" style={{ color: '#3d2314' }}>Shop by Category</h2>
@@ -93,7 +116,10 @@ export default function Home() {
         </Container>
       )}
 
+<<<<<<< HEAD
       {/* Featured Products */}
+=======
+>>>>>>> 0e28c4e (Initial commit)
       {featured.length > 0 && (
         <div style={{ backgroundColor: '#fdf6f0', borderTop: '1px solid #e8d5c4', borderBottom: '1px solid #e8d5c4' }} className="py-5">
           <Container>
@@ -144,7 +170,10 @@ export default function Home() {
         </div>
       )}
 
+<<<<<<< HEAD
       {/* About */}
+=======
+>>>>>>> 0e28c4e (Initial commit)
       <Container className="py-5">
         <Row className="align-items-center g-4">
           <Col md={6} className="text-center">
@@ -169,7 +198,10 @@ export default function Home() {
         </Row>
       </Container>
 
+<<<<<<< HEAD
       {/* Footer */}
+=======
+>>>>>>> 0e28c4e (Initial commit)
       <div style={{ backgroundColor: '#3d2314', color: '#fff' }} className="py-4 mt-3">
         <Container className="text-center">
           <p className="mb-1 fw-bold fs-5">Baketrack</p>

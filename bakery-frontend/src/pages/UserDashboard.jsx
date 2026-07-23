@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Container, Row, Col, Card, Table, Badge, Alert, Spinner, Button } from 'react-bootstrap'
+import { Container, Row, Col, Card, Table, Badge, Spinner, Button } from 'react-bootstrap'
 import { Link, useNavigate } from 'react-router-dom'
 import { User, ShoppingBag, TrendingUp } from 'lucide-react'
 import { jwtDecode } from 'jwt-decode'
@@ -33,7 +33,6 @@ export default function UserDashboard() {
     <Container className="py-5">
       <h2 className="fw-bold mb-4">My Dashboard</h2>
 
-      {/* Stats */}
       <Row className="g-3 mb-4">
         <Col md={4}>
           <Card className="border-0 shadow-sm h-100">
@@ -69,8 +68,6 @@ export default function UserDashboard() {
           </Card>
         </Col>
       </Row>
-
-      {/* Order History */}
       <Card className="border-0 shadow-sm">
         <Card.Header className="bg-white fw-bold border-bottom d-flex justify-content-between align-items-center">
           <span>Order History</span>
