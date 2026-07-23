@@ -18,7 +18,7 @@ api.interceptors.response.use(
       original._retry = true
       try {
         const refresh = localStorage.getItem('refresh')
-        const res = await axios.post('{import.meta.env.VITE_API_URL}/token/refresh',)
+        const res = await axios.post('{import.meta.env.VITE_API_URL}/token/refresh')
         localStorage.setItem('access', res.data.access)
         original.headers.Authorization = `Bearer ${res.data.access}`
         return api(original)
