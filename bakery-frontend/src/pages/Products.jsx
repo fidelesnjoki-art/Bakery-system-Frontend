@@ -107,7 +107,7 @@ export default function Products() {
                   onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-4px)'}
                   onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}>
                   {p.image_url || p.image ? (
-                    <img src={p.image_url || `http://localhost:8001${p.image}`} alt={p.name} className="product-img"
+                    <img src={p.image_url || `http://localhost:8000${p.image}`} alt={p.name} className="product-img"
                       style={{ borderRadius: '8px 8px 0 0' }} />
                   ) : (
                     <div className="product-img-placeholder" style={{ borderRadius: '8px 8px 0 0' }} />

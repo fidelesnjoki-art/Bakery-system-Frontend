@@ -9,7 +9,7 @@ export default function AddProduct() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     try {
-      await api.post('products/', form) // token auto-attached by api.js
+      await api.post('products/', form)
       navigate('/products')
     } catch (err) {
       alert('Only managers can add products')
