@@ -11,10 +11,14 @@ export default function AdminDashboard() {
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [orders, setOrders] = useState([])
+  const [expenses, setExpenses] = useState([])
+  const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
+  const [showExpenseModal, setShowExpenseModal] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(EMPTY_FORM)
+  const [expenseForm, setExpenseForm] = useState({ name: '', expense_type: 'other', amount: '', notes: '' })
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState(null)
   const [error, setError] = useState('')
@@ -24,9 +28,15 @@ export default function AdminDashboard() {
   const navigate = useNavigate()
 
   const load = () => {
-    Promise.all([api.get('products/'), api.get('categories/'), api.get('orders/')])
-      .then(([p, c, o]) => { setProducts(p.data); setCategories(c.data); setOrders(o.data) })
-      .catch(() => {})
+    setLoading(true)
+    Promise.allSettled([api.get('products/'), api.get('categories/'), api.get('orders/'), api.get('expenses/'), api.get('stats/')])
+      .then(([p, c, o, e, s]) => {
+        if (p.status === 'fulfilled') setProducts(p.value.data)
+        if (c.status === 'fulfilled') setCategories(c.value.data)
+        if (o.status === 'fulfilled') setOrders(o.value.data)
+        if (e.status === 'fulfilled') setExpenses(e.value.data)
+        if (s.status === 'fulfilled') setStats(s.value.data)
+      })
       .finally(() => setLoading(false))
   }
 
@@ -39,6 +49,24 @@ export default function AdminDashboard() {
     } catch { navigate('/login'); return }
     load()
   }, [navigate])
+
+  const handleSaveExpense = async (e) => {
+    e.preventDefault()
+    try {
+      await api.post('expenses/', expenseForm)
+      setShowExpenseModal(false)
+      setExpenseForm({ name: '', expense_type: 'other', amount: '', notes: '' })
+      load()
+    } catch (err) {
+      alert('Failed to save expense')
+    }
+  }
+
+  const handleDeleteExpense = async (id) => {
+    if (!window.confirm('Delete this expense?')) return
+    await api.delete(`expenses/${id}/`)
+    setExpenses(prev => prev.filter(e => e.id !== id))
+  }
 
   const openAdd = () => {
     setEditing(null); setForm(EMPTY_FORM); setImageFile(null); setImagePreview(null); setError(''); setShowModal(true)
@@ -99,12 +127,14 @@ export default function AdminDashboard() {
     <Container className="py-5">
       <h2 className="fw-bold mb-4" style={{ color: '#3d2314' }}>Admin Dashboard</h2>
 
-      {/* Stats */}
       <Row className="g-3 mb-4">
         {[
-          { icon: <Package size={24} />, label: 'Total Products', value: products.length, color: brown },
-          { icon: <ShoppingBag size={24} />, label: 'Total Orders', value: orders.length, color: '#2d7a4f' },
-          { icon: <Package size={24} />, label: 'Out of Stock', value: products.filter(p => p.stock === 0).length, color: '#c0392b' },
+          { label: 'Total Products', value: products.length, color: brown },
+          {  label: 'Orders This Month', value: stats?.total_orders ?? orders.length, color: '#2d7a4f' },
+          { label: 'Out of Stock', value: products.filter(p => p.stock === 0).length, color: '#c0392b' },
+          { label: 'Sales This Month', value: `KES ${parseFloat(stats?.total_sales || 0).toFixed(2)}`, color: brown },
+          { label: 'Expenses This Month', value: `KES ${parseFloat(stats?.total_expenses || 0).toFixed(2)}`, color: '#c0392b' },
+          { label: 'Profit This Month', value: `KES ${parseFloat(stats?.profit || 0).toFixed(2)}`, color: stats?.profit >= 0 ? '#2d7a4f' : '#c0392b' },
         ].map((s, i) => (
           <Col md={4} key={i}>
             <Card className="border-0 shadow-sm">
@@ -114,7 +144,7 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <div className="text-muted small">{s.label}</div>
-                  <div className="fw-bold fs-4" style={{ color: '#3d2314' }}>{s.value}</div>
+                  <div className="fw-bold fs-5" style={{ color: '#3d2314' }}>{s.value}</div>
                 </div>
               </Card.Body>
             </Card>
@@ -122,7 +152,6 @@ export default function AdminDashboard() {
         ))}
       </Row>
 
-      {/* Products Table */}
       <Card className="border-0 shadow-sm mb-4">
         <Card.Header className="bg-white fw-bold border-bottom d-flex justify-content-between align-items-center"
           style={{ color: '#3d2314' }}>
@@ -174,9 +203,8 @@ export default function AdminDashboard() {
         </Card.Body>
       </Card>
 
-      {/* Orders Table */}
-      <Card className="border-0 shadow-sm">
-        <Card.Header className="bg-white fw-bold border-bottom" style={{ color: '#3d2314' }}>Recent Orders</Card.Header>
+      <Card className="border-0 shadow-sm mb-4">
+        <Card.Header className="bg-white fw-bold border-bottom" style={{ color: '#3d2314' }}>All Orders</Card.Header>
         <Card.Body className="p-0">
           <Table hover responsive className="mb-0">
             <thead className="table-light">
@@ -203,7 +231,81 @@ export default function AdminDashboard() {
         </Card.Body>
       </Card>
 
-      {/* Add/Edit Modal */}
+      <Card className="border-0 shadow-sm mb-4">
+        <Card.Header className="bg-white fw-bold border-bottom d-flex justify-content-between align-items-center" style={{ color: '#3d2314' }}>
+          <span>Expenses</span>
+          <Button size="sm" onClick={() => setShowExpenseModal(true)} style={{ backgroundColor: brown, border: 'none', color: '#fff' }}>
+            <Plus size={16} className="me-1" />Add Expense
+          </Button>
+        </Card.Header>
+        <Card.Body className="p-0">
+          <Table hover responsive className="mb-0">
+            <thead className="table-light">
+              <tr><th>Name</th><th>Type</th><th>Amount</th><th>Date</th><th>Notes</th><th></th></tr>
+            </thead>
+            <tbody>
+              {expenses.length === 0 ? (
+                <tr><td colSpan="6" className="text-center py-4 text-muted">No expenses recorded.</td></tr>
+              ) : expenses.map(e => (
+                <tr key={e.id}>
+                  <td className="fw-semibold">{e.name}</td>
+                  <td>{e.expense_type}</td>
+                  <td>KES {e.amount}</td>
+                  <td>{e.date}</td>
+                  <td className="text-muted small">{e.notes || '—'}</td>
+                  <td>
+                    <Button size="sm" variant="outline-danger" onClick={() => handleDeleteExpense(e.id)}>
+                      <Trash2 size={14} />
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </Card.Body>
+      </Card>
+
+    
+      <Modal show={showExpenseModal} onHide={() => setShowExpenseModal(false)} centered>
+        <Modal.Header closeButton className="border-0">
+          <Modal.Title className="fw-bold" style={{ color: '#3d2314' }}>Add Expense</Modal.Title>
+        </Modal.Header>
+        <Form onSubmit={handleSaveExpense}>
+          <Modal.Body>
+            <Form.Group className="mb-3">
+              <Form.Label>Name</Form.Label>
+              <Form.Control value={expenseForm.name} 
+                onChange={e => setExpenseForm({ ...expenseForm, name: e.target.value })} required
+                style={{ borderColor: '#e8d5c4' }} />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Type</Form.Label>
+              <Form.Select value={expenseForm.expense_type}
+                onChange={e => setExpenseForm({ ...expenseForm, expense_type: e.target.value })}
+                style={{ borderColor: '#e8d5c4' }}>
+                {[['rent','Rent'],['salary','Salaries/Wages'],['utilities','Utilities'],['gas','Gas'],['transport','Transport'],['ingredients','Ingredients'],['other','Other']]
+                  .map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </Form.Select>
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Amount (KES)</Form.Label>
+              <Form.Control type="number" min="0" step="0.01" value={expenseForm.amount}
+                onChange={e => setExpenseForm({ ...expenseForm, amount: e.target.value })} required
+                style={{ borderColor: '#e8d5c4' }} />
+            </Form.Group>
+            <Form.Group>
+              <Form.Label>Notes</Form.Label>
+              <Form.Control as="textarea" rows={2} value={expenseForm.notes}
+                onChange={e => setExpenseForm({ ...expenseForm, notes: e.target.value })}
+                style={{ borderColor: '#e8d5c4' }} />
+            </Form.Group>
+          </Modal.Body>
+          <Modal.Footer className="border-0">
+            <Button variant="outline-secondary" onClick={() => setShowExpenseModal(false)}>Cancel</Button>
+            <Button type="submit" style={{ backgroundColor: brown, border: 'none', color: '#fff' }}>Save Expense</Button>
+          </Modal.Footer>
+        </Form>
+      </Modal>
       <Modal show={showModal} onHide={() => setShowModal(false)} centered>
         <Modal.Header closeButton className="border-0">
           <Modal.Title className="fw-bold" style={{ color: '#3d2314' }}>
@@ -214,7 +316,6 @@ export default function AdminDashboard() {
           <Modal.Body>
             {error && <Alert variant="danger" className="small">{error}</Alert>}
 
-            {/* Image upload or URL */}
             <div className="mb-3">
               <Form.Label>Product Image</Form.Label>
               <Form.Control type="url" placeholder="Paste image URL (e.g. from Unsplash)" value={form.image_url}

@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { Container, Row, Col, Card, Button, Badge, Form, InputGroup, Spinner, Alert } from 'react-bootstrap'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
+import { jwtDecode } from 'jwt-decode'
 import api from '../api/api'
 import { useCartStore } from '../store/useCartStore'
 
@@ -14,6 +15,12 @@ export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedCategory = searchParams.get('category') || ''
   const { addToCart, cart } = useCartStore()
+
+  let isAdmin = false
+  try {
+    const token = localStorage.getItem('access')
+    if (token) isAdmin = jwtDecode(token).is_staff
+  } catch {}
 
   const fetchProducts = useCallback(() => {
     Promise.all([api.get('products/'), api.get('categories/')])
@@ -136,11 +143,13 @@ export default function Products() {
                           style={{ borderColor: '#6b3a2a', color: '#6b3a2a', backgroundColor: 'transparent' }}>
                           Details
                         </Button>
-                        <Button size="sm" className="flex-fill" disabled={avail <= 0}
-                          style={{ backgroundColor: avail > 0 ? '#6b3a2a' : '#ccc', border: 'none', color: '#fff' }}
-                          onClick={() => handleAddToCart(p)}>
-                          {avail <= 0 ? 'Out of Stock' : 'Add to Cart'}
-                        </Button>
+                        {!isAdmin && (
+                          <Button size="sm" className="flex-fill" disabled={avail <= 0}
+                            style={{ backgroundColor: avail > 0 ? '#6b3a2a' : '#ccc', border: 'none', color: '#fff' }}
+                            onClick={() => handleAddToCart(p)}>
+                            {avail <= 0 ? 'Out of Stock' : 'Add to Cart'}
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </Card.Body>
