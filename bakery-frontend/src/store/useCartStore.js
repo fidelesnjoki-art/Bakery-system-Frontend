@@ -5,12 +5,13 @@ export const useCartStore = create(persist((set, get) => ({
   cart: [],
   addToCart: (product) => {
     const existing = get().cart.find(item => item.id === product.id)
+    const price = parseFloat(product.price)
     if (existing) {
-      set({ cart: get().cart.map(item => 
+      set({ cart: get().cart.map(item =>
         item.id === product.id ? {...item, qty: item.qty + 1} : item
       )})
     } else {
-      set({ cart: [...get().cart, {...product, qty: 1}] })
+      set({ cart: [...get().cart, {...product, price, qty: 1}] })
     }
   },
   removeFromCart: (id) => set({ cart: get().cart.filter(item => item.id !== id) }),
