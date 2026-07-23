@@ -42,7 +42,7 @@ export default function ProductDetail() {
       <Row className="g-4">
         <Col md={5}>
           {product.image_url || product.image ? (
-            <img src={product.image_url || `http://localhost:8000${product.image}`} alt={product.name}
+            <img src={product.image_url || `http://bakery-system-backend-894x.onrender.com{p.image}}`} alt={product.name}
               className="product-img-placeholder-lg"
               style={{ width: '100%', height: '360px', objectFit: 'cover', borderRadius: '12px', display: 'block' }} />
           ) : (
