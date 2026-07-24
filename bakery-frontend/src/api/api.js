@@ -1,7 +1,15 @@
 import axios from 'axios'
 
+const getNormalizedApiUrl = () => {
+  let apiUrl = import.meta.env.VITE_API_URL || ''
+  if (apiUrl && !apiUrl.includes('/api')) {
+    apiUrl = apiUrl.endsWith('/') ? `${apiUrl}api` : `${apiUrl}/api`
+  }
+  return apiUrl
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: getNormalizedApiUrl(),
 })
 
 api.interceptors.request.use((config) => {
@@ -19,7 +27,7 @@ api.interceptors.response.use(
       try {
         const refresh = localStorage.getItem('refresh')
         if (!refresh) throw new Error('No refresh token')
-        const apiUrl = import.meta.env.VITE_API_URL || ''
+        const apiUrl = getNormalizedApiUrl()
         const baseUrl = apiUrl.endsWith('/') ? apiUrl : `${apiUrl}/`
         const res = await axios.post(`${baseUrl}token/refresh/`, { refresh })
         localStorage.setItem('access', res.data.access)
@@ -40,7 +48,7 @@ export const getMediaUrl = (imagePath) => {
   if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
     return imagePath
   }
-  const apiUrl = import.meta.env.VITE_API_URL || ''
+  const apiUrl = getNormalizedApiUrl()
   const baseUrl = apiUrl.replace(/\/api\/?$/, '')
   const cleanPath = imagePath.startsWith('/') ? imagePath : `/${imagePath}`
   return `${baseUrl}${cleanPath}`
