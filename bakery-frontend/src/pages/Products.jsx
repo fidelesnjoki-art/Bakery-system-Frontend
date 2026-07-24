@@ -3,7 +3,7 @@ import { Container, Row, Col, Card, Button, Badge, Form, InputGroup, Spinner, Al
 import { Link, useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { jwtDecode } from 'jwt-decode'
-import api from '../api/api'
+import api, { getMediaUrl } from '../api/api'
 import { useCartStore } from '../store/useCartStore'
 
 export default function Products() {
@@ -107,7 +107,7 @@ export default function Products() {
                   onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-4px)'}
                   onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}>
                   {p.image_url || p.image ? (
-                    <img src={p.image_url || `http://bakery-system-backend-894x.onrender.com{p.image}}`} alt={p.name} className="product-img"
+                    <img src={p.image_url || getMediaUrl(p.image)} alt={p.name} className="product-img"
                       style={{ borderRadius: '8px 8px 0 0' }} />
                   ) : (
                     <div className="product-img-placeholder" style={{ borderRadius: '8px 8px 0 0' }} />

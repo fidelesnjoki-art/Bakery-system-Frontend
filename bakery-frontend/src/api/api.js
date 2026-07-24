@@ -18,7 +18,10 @@ api.interceptors.response.use(
       original._retry = true
       try {
         const refresh = localStorage.getItem('refresh')
-        const res = await axios.post('{import.meta.env.VITE_API_URL}/token/refresh')
+        if (!refresh) throw new Error('No refresh token')
+        const apiUrl = import.meta.env.VITE_API_URL || ''
+        const baseUrl = apiUrl.endsWith('/') ? apiUrl : `${apiUrl}/`
+        const res = await axios.post(`${baseUrl}token/refresh/`, { refresh })
         localStorage.setItem('access', res.data.access)
         original.headers.Authorization = `Bearer ${res.data.access}`
         return api(original)
@@ -31,5 +34,16 @@ api.interceptors.response.use(
     return Promise.reject(error)
   }
 )
+
+export const getMediaUrl = (imagePath) => {
+  if (!imagePath) return ''
+  if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+    return imagePath
+  }
+  const apiUrl = import.meta.env.VITE_API_URL || ''
+  const baseUrl = apiUrl.replace(/\/api\/?$/, '')
+  const cleanPath = imagePath.startsWith('/') ? imagePath : `/${imagePath}`
+  return `${baseUrl}${cleanPath}`
+}
 
 export default api

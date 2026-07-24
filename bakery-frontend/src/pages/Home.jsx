@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Container, Row, Col, Card, Button, Badge } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { ShoppingBag } from 'lucide-react'
-import api from '../api/api'
+import api, { getMediaUrl } from '../api/api'
 import { useCartStore } from '../store/useCartStore'
 
 export default function Home() {
@@ -105,7 +105,7 @@ export default function Home() {
                     onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-4px)'}
                     onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}>
                     {p.image_url || p.image ? (
-                      <img src={p.image_url || `http://localhost:8001${p.image}`} alt={p.name} className="product-img" style={{ borderRadius: '8px 8px 0 0' }} />
+                      <img src={p.image_url || getMediaUrl(p.image)} alt={p.name} className="product-img" style={{ borderRadius: '8px 8px 0 0' }} />
                     ) : (
                       <div className="product-img-placeholder" style={{ borderRadius: '8px 8px 0 0' }} />
                     )}

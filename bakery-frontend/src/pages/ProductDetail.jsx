@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Container, Row, Col, Button, Badge, Spinner } from 'react-bootstrap'
 import { useParams, Link } from 'react-router-dom'
 import { ShoppingCart, ArrowLeft } from 'lucide-react'
-import api from '../api/api'
+import api, { getMediaUrl } from '../api/api'
 import { useCartStore } from '../store/useCartStore'
 
 export default function ProductDetail() {
@@ -42,7 +42,7 @@ export default function ProductDetail() {
       <Row className="g-4">
         <Col md={5}>
           {product.image_url || product.image ? (
-            <img src={product.image_url || `http://bakery-system-backend-894x.onrender.com{p.image}}`} alt={product.name}
+            <img src={product.image_url || getMediaUrl(product.image)} alt={product.name}
               className="product-img-placeholder-lg"
               style={{ width: '100%', height: '360px', objectFit: 'cover', borderRadius: '12px', display: 'block' }} />
           ) : (

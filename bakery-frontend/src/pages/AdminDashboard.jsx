@@ -3,7 +3,7 @@ import { Container, Row, Col, Card, Table, Button, Modal, Form, Alert, Badge, Sp
 import { useNavigate } from 'react-router-dom'
 import { Plus, Pencil, Trash2, Package, ShoppingBag, ImagePlus } from 'lucide-react'
 import { jwtDecode } from 'jwt-decode'
-import api from '../api/api'
+import api, { getMediaUrl } from '../api/api'
 
 const EMPTY_FORM = { name: '', price: '', stock: '', quantity: 1, unit: 'PCS', category: '', image_url: '' }
 
@@ -84,7 +84,7 @@ export default function AdminDashboard() {
     setEditing(p)
     setForm({ name: p.name, price: p.price, stock: p.stock, quantity: p.quantity, unit: p.unit, category: p.category || '', image_url: p.image_url || '' })
     setImageFile(null)
-    setImagePreview(p.image_url || (p.image ? `http://localhost:8001${p.image}` : null))
+    setImagePreview(p.image_url || (p.image ? getMediaUrl(p.image) : null))
     setError('')
     setShowModal(true)
   }
@@ -182,7 +182,7 @@ export default function AdminDashboard() {
                 <tr key={p.id}>
                   <td>
                     {p.image_url || p.image ? (
-                      <img src={p.image_url || `http://localhost:8001${p.image}`} alt={p.name}
+                      <img src={p.image_url || getMediaUrl(p.image)} alt={p.name}
                         style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 6 }} />
                     ) : (
                       <div style={{ width: 48, height: 48, background: '#fdf0e8', borderRadius: 6 }} />
